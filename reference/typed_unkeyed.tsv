@@ -12,7 +12,6 @@ README.md:32	2.00	2.00	Receiving discrepancy gap points, Walmart	frontend/src/da
 README.md:32	13.5%	13.53	Receiving discrepancy share of gap	frontend/src/data/root_causes.json pct_of_gap	repo-export	no
 README.md:34	72%	72.12	short-ship share of gap	frontend/src/data/root_causes.json pct_of_gap	repo-export	no
 README.md:34	14%	13.53	receiving discrepancy share of gap (prints 14%; data 13.53)	frontend/src/data/root_causes.json pct_of_gap	repo-export	no
-README.md:38	$23.7K/yr	23696.78	measured fines	frontend/src/data/exposure.json annual_fines	repo-export	no
 README.md:39	$3.50 per unit	3.50	velocity damage per unit of shortfall	constant scripts/otif_config.py:57 VELOCITY_DAMAGE_PER_UNIT	assumption	no
 README.md:7	~$25M	25332687.28	company revenue scale	prose only	prose-only	no
 README.md:78	~$39.6K/yr		short_ship chargebacks per year counted in short-ship-cost	prose only (cross-repo)	prose-only	no
