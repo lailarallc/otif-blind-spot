@@ -10,6 +10,8 @@ export interface Summary {
   walmart_shipments: number
   window_start: string
   window_end: string
+  /** Unit fill to the scored retailer alone: shipped units over ordered units. */
+  retailer_unit_fill?: number
 }
 
 export type RootCauseKey = 'warehouse_late' | 'carrier_late' | 'short_ship' | 'receiving_discrepancy'
@@ -49,6 +51,14 @@ export interface Exposure {
   total_exposure: number
   fines_by_quarter: FinesByQuarter[]
   velocity_by_sku: VelocityBySku[]
+  /** Measured fines split by the reason on the chargeback. */
+  fines_by_cause?: FinesByCause[]
+}
+
+export interface FinesByCause {
+  cause: string
+  annual_fines: number
+  share: number
 }
 
 export interface AuditRow {
