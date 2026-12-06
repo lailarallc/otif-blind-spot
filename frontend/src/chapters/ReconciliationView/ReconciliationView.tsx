@@ -214,6 +214,12 @@ function SourceBadge({ source }: { source: 'platform' | 'modeled' }) {
   return <span className={`source-badge source-badge--${source}`}>{label}</span>
 }
 
+const CAUSE_LABELS: Record<string, string> = {
+  short_ship: 'shipped short',
+  late_delivery: 'late delivery',
+  receiving_discrepancy: 'receiving discrepancy',
+}
+
 function ExposureSection({ exposure }: { exposure: Exposure }) {
   return (
     <div className="kpi-row">
@@ -227,8 +233,17 @@ function ExposureSection({ exposure }: { exposure: Exposure }) {
       </div>
       <div className="kpi-tile kpi-tile--total">
         <span className="kpi-tile__value">{formatDollars(exposure.total_exposure)}</span>
-        <span className="kpi-tile__label">total annual exposure</span>
+        <span className="kpi-tile__label">measured fines plus the modeled estimate</span>
       </div>
+      {exposure.fines_by_cause && exposure.fines_by_cause.length > 0 && (
+        <p className="recon-footnote ll-measure">
+          Measured fines by cause:{' '}
+          {exposure.fines_by_cause
+            .map(c => `${CAUSE_LABELS[c.cause] ?? c.cause} ${formatDollars(c.annual_fines)} a year (${Math.round(c.share * 100)}%)`)
+            .join('; ')}
+          .
+        </p>
+      )}
     </div>
   )
 }

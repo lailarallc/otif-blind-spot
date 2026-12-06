@@ -18,6 +18,8 @@ import {
   computeRootCauses,
   computeTrueFill,
   computeExposure,
+  retailerUnitFill,
+  finesByCause,
 } from './computeMetrics'
 import type { Summary, Exposure } from './types'
 import { ChapterNav } from './components/ChapterNav'
@@ -38,7 +40,12 @@ function HeadlineHook({ summary, exposure }: { summary: Summary; exposure: Expos
             <span className="headline-hook__pct">{formatPercent(summary.internal_fill_rate)}</span>
             <span className="headline-hook__label">
               Cinderhaven internal fill rate<br />
-              <span className="headline-hook__sublabel">all retailers, measured at the shipping dock</span>
+              <span className="headline-hook__sublabel">
+                all retailers, measured at the shipping dock
+                {summary.retailer_unit_fill !== undefined && summary.retailer_unit_fill > 0
+                  ? ` (${(summary.retailer_unit_fill * 100).toFixed(1)} percent of units to the national mass retailer alone)`
+                  : ''}
+              </span>
             </span>
           </div>
 
@@ -57,10 +64,9 @@ function HeadlineHook({ summary, exposure }: { summary: Summary; exposure: Expos
           {formatPts(summary.gap_pts)} gap. Different docks. Different questions. Different baselines.
         </p>
         <p className="headline-hook__gap headline-hook__gap--exposure ll-measure-narrow">
-          ${Math.round(exposure.total_exposure / 1000)}K a year in exposure — $
-          {Math.round(exposure.annual_fines / 1000)}K in measured fines + $
-          {Math.round(exposure.annual_velocity_damage / 1000)}K in modeled velocity
-          damage · {summary.window_start} to {summary.window_end}
+          ${Math.round(exposure.annual_fines / 1000)}K a year in measured fines. A further $
+          {Math.round(exposure.annual_velocity_damage / 1000)}K is a modeled estimate of lost
+          sales at an assumed $3.50 a unit, not a measurement · {summary.window_start} to {summary.window_end}
         </p>
       </div>
     </section>
@@ -94,10 +100,10 @@ function App() {
 
     if (preset.key === 'all') {
       return {
-        summary: fullSummary,
+        summary: { ...fullSummary, retailer_unit_fill: retailerUnitFill(auditRows) },
         rootCauses: fullRootCauses,
         trueFill: fullTrueFill,
-        exposure: fullExposure,
+        exposure: { ...fullExposure, fines_by_cause: finesByCause(chargebackRows, range) },
         filteredAudit: auditRows,
       }
     }

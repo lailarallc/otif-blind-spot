@@ -1,4 +1,4 @@
-import type { Summary, RootCause, RootCauseKey, TrueFill, Exposure, AuditRow, PortfolioShipment, ChargebackRow } from './types'
+import type { Summary, RootCause, RootCauseKey, TrueFill, Exposure, AuditRow, PortfolioShipment, ChargebackRow, FinesByCause } from './types'
 
 const VELOCITY_DAMAGE_PER_UNIT = 3.50
 
@@ -70,6 +70,28 @@ function round2(n: number): number {
   return Math.round(n * 100) / 100
 }
 
+/** Unit fill to the scored retailer alone, so the headline can show a like-for-like figure. */
+export function retailerUnitFill(wmRows: AuditRow[]): number {
+  const ordered = wmRows.reduce((s, r) => s + r.po_units, 0)
+  const shipped = wmRows.reduce((s, r) => s + r.shipped_units, 0)
+  return ordered > 0 ? round4(shipped / ordered) : 0
+}
+
+/** Measured fines at the scored retailer, split by chargeback reason and annualized. */
+export function finesByCause(chargebacks: ChargebackRow[], range: WindowRange): FinesByCause[] {
+  const wmCbs = chargebacks.filter(cb => cb.retailer === 'Walmart')
+  const total = wmCbs.reduce((s, cb) => s + cb.amount, 0)
+  const [sy, sm] = range.start.split('-').map(Number)
+  const [ey, em] = range.end.split('-').map(Number)
+  const windowMonths = (ey - sy) * 12 + em - sm + 1
+  const scale = windowMonths > 0 ? 12 / windowMonths : 1
+  const by: Record<string, number> = {}
+  for (const cb of wmCbs) by[cb.reason] = (by[cb.reason] || 0) + cb.amount
+  return Object.entries(by)
+    .map(([cause, amt]) => ({ cause, annual_fines: round2(amt * scale), share: total > 0 ? round4(amt / total) : 0 }))
+    .sort((a, b) => b.annual_fines - a.annual_fines)
+}
+
 export function computeSummary(
   wmRows: AuditRow[],
   portfolioRows: PortfolioShipment[],
@@ -106,6 +128,7 @@ export function computeSummary(
     infull_gap_pts: infullGapPts,
     total_shipments: portfolioRows.length,
     walmart_shipments: wmTotal,
+    retailer_unit_fill: retailerUnitFill(wmRows),
     window_start: range.start,
     window_end: range.end,
   }
@@ -226,5 +249,6 @@ export function computeExposure(
     total_exposure: round2(annualFines + annualVelocity),
     fines_by_quarter: finesByQuarter,
     velocity_by_sku: velocityBySku,
+    fines_by_cause: finesByCause(chargebacks, range),
   }
 }
