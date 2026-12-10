@@ -129,10 +129,10 @@ function RootCauseSection({ rootCauses }: { rootCauses: RootCause[] }) {
   }, [])
 
   const implications: Record<RootCauseKey, string> = {
-    warehouse_late:        'ASN was filed late — fix warehouse release process.',
-    carrier_late:          'Carrier missed delivery window — audit carrier SLAs.',
-    short_ship:            'Brand shipped fewer units than ordered — production or allocation shortfall.',
-    receiving_discrepancy: 'Retailer received fewer units than shipped — damaged, miscounted, or lost in transit.',
+    warehouse_late:        'ASN was filed late. Fix warehouse release process.',
+    carrier_late:          'Carrier missed delivery window. Audit carrier SLAs.',
+    short_ship:            'Brand shipped fewer units than ordered: production or allocation shortfall.',
+    receiving_discrepancy: 'Retailer received fewer units than shipped: damaged, miscounted, or lost in transit.',
   }
 
   return (
@@ -259,10 +259,10 @@ export function ReconciliationView({ summary, rootCauses, trueFill, exposure, ex
         <h2 className="recon-section__title" id="move1-title">Dual-Dock Reconciliation</h2>
         <p className="recon-section__framing ll-measure">
           Cinderhaven measures fill rate at the shipping dock. This bar counts shipments to the national mass retailer that arrived on time and complete at the receiving dock.
-          The {formatPts(summary.gap_pts)} gap is real — but invisible to systems that only watch one dock.
+          The {formatPts(summary.gap_pts)} gap is real, but invisible to systems that only watch one dock.
         </p>
         <DualDockChart summary={summary} />
-        <p className="recon-footnote ll-measure">Source: Cinderhaven fct_retailer_shipments, shipment lines and receipt lines. Window: {summary.window_start} – {summary.window_end}.</p>
+        <p className="recon-footnote ll-measure">Source: Cinderhaven fct_retailer_shipments, shipment lines and receipt lines. Window: {summary.window_start} - {summary.window_end}.</p>
       </section>
 
       {/* Move 2 */}
@@ -289,7 +289,7 @@ export function ReconciliationView({ summary, rootCauses, trueFill, exposure, ex
         <h2 className="recon-section__title" id="move4-title">True Fill Rate</h2>
         <p className="recon-section__framing ll-measure">
           We compared what the brand shipped against what the national mass retailer's dock received. They differ by just
-          {' '}{formatPts(trueFill.trimming_gap_pts)} — almost nothing goes missing between the two docks.
+          {' '}{formatPts(trueFill.trimming_gap_pts)}. Almost nothing goes missing between the two docks.
           The OTIF gap is genuine short-shipping, not receiving loss.
         </p>
         <TrueFillSection trueFill={trueFill} />
@@ -300,7 +300,7 @@ export function ReconciliationView({ summary, rootCauses, trueFill, exposure, ex
         <h2 className="recon-section__title" id="move5-title">Financial Exposure</h2>
         <p className="recon-section__framing ll-measure">
           The fines are small and measured ({formatDollars(exposure.annual_fines)}/yr); the velocity damage ({formatDollars(exposure.annual_velocity_damage)}/yr) is modeled, not measured.
-          Neither is the full cost — that's the buyer confidence a {formatPts(summary.gap_pts)} gap in complete shipments wears down, and it isn't priced here.
+          Neither is the full cost: that's the buyer confidence a {formatPts(summary.gap_pts)} gap in complete shipments wears down, and it isn't priced here.
         </p>
         <ExposureSection exposure={exposure} />
         <p className="recon-footnote ll-measure">{exposureScope}</p>

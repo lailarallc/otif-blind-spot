@@ -63,9 +63,9 @@ export function deriveTrueFillComparison(trueFill: TrueFill): TrueFillComparison
   // names are legacy — the data carries shipped/received/ordered, not an EDI
   // acknowledgment layer.
   return {
-    fill_855_label: 'Fill at the shipping dock — shipped ÷ ordered',
+    fill_855_label: 'Fill at the shipping dock: shipped ÷ ordered',
     fill_855_value: trueFill.fill_vs_855,
-    fill_850_label: 'Fill at the receiving dock — received ÷ ordered',
+    fill_850_label: 'Fill at the receiving dock: received ÷ ordered',
     fill_850_value: trueFill.fill_vs_850,
     delta_label: 'lost between the two docks',
     delta_value: trueFill.trimming_gap_pts,

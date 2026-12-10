@@ -150,7 +150,7 @@ function App() {
             trueFill={computed.trueFill}
             exposure={computed.exposure}
             exposureScope={presetKey === 'all'
-              ? 'Annualized from full observation period (Jan 2023 – Dec 2025).'
+              ? 'Annualized from full observation period (Jan 2023 - Dec 2025).'
               : `Annualized from last ${WINDOW_PRESETS.find(p => p.key === presetKey)!.weeks} weeks.`}
           />
         )}

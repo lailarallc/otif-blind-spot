@@ -196,7 +196,7 @@ export function AuditSheetView({ rows }: AuditSheetViewProps) {
             {paginated.length === 0 ? (
               <tr>
                 <td colSpan={COLUMNS.length} className="audit-empty">
-                  {rows.length === 0 ? 'No data — run the pipeline first.' : 'No shipments match this filter.'}
+                  {rows.length === 0 ? 'No data. Run the pipeline first.' : 'No shipments match this filter.'}
                 </td>
               </tr>
             ) : (
