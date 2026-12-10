@@ -30,16 +30,16 @@ interface Column {
 
 const COLUMNS: Column[] = [
   { key: 'po_number',           label: 'PO #',          nowrap: true,  sortable: true,  render: (r) => r.po_number },
-  { key: 'ship_date',           label: 'Ship date',     nowrap: true,  sortable: true,  render: (r) => r.ship_date ?? '—' },
-  { key: 'mabd',                label: 'MABD',          nowrap: true,  sortable: true,  render: (r) => r.mabd ?? '—' },
-  { key: 'delivery_date',       label: 'Delivery date', nowrap: true,  sortable: true,  render: (r) => r.delivery_date ?? '—' },
+  { key: 'ship_date',           label: 'Ship date',     nowrap: true,  sortable: true,  render: (r) => r.ship_date ?? 'n/a' },
+  { key: 'mabd',                label: 'MABD',          nowrap: true,  sortable: true,  render: (r) => r.mabd ?? 'n/a' },
+  { key: 'delivery_date',       label: 'Delivery date', nowrap: true,  sortable: true,  render: (r) => r.delivery_date ?? 'n/a' },
   { key: 'on_time_result',      label: 'On-time?',      sortable: true,  render: (r) => <ResultChip pass={r.on_time_result} /> },
-  { key: 'on_time_root_cause',  label: 'Root cause',    sortable: false, render: (r) => r.on_time_root_cause ?? '—' },
+  { key: 'on_time_root_cause',  label: 'Root cause',    sortable: false, render: (r) => r.on_time_root_cause ?? 'n/a' },
   { key: 'po_units',            label: 'PO units',      sortable: true,  render: (r) => r.po_units.toLocaleString() },
   { key: 'acknowledged_units',  label: 'Shipped',       sortable: true,  render: (r) => r.acknowledged_units.toLocaleString() },
   { key: 'shipped_units',       label: 'Received',      sortable: true,  render: (r) => r.shipped_units.toLocaleString() },
   { key: 'in_full_result',      label: 'In-full?',      sortable: true,  render: (r) => <ResultChip pass={r.in_full_result} /> },
-  { key: 'in_full_root_cause',  label: 'Root cause',    sortable: false, render: (r) => r.in_full_root_cause ?? '—' },
+  { key: 'in_full_root_cause',  label: 'Root cause',    sortable: false, render: (r) => r.in_full_root_cause ?? 'n/a' },
 ]
 
 function ResultChip({ pass }: { pass: boolean }) {
@@ -196,7 +196,7 @@ export function AuditSheetView({ rows }: AuditSheetViewProps) {
             {paginated.length === 0 ? (
               <tr>
                 <td colSpan={COLUMNS.length} className="audit-empty">
-                  {rows.length === 0 ? 'No data — run the pipeline first.' : 'No shipments match this filter.'}
+                  {rows.length === 0 ? 'No data. Run the pipeline first.' : 'No shipments match this filter.'}
                 </td>
               </tr>
             ) : (
