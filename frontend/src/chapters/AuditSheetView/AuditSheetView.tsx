@@ -156,14 +156,15 @@ export function AuditSheetView({ rows }: AuditSheetViewProps) {
       </div>
 
       <div className="audit-table-wrap">
-        <table className="audit-table">
-          <thead>
-            <tr>
+        <table className="audit-table" role="table">
+          <thead role="rowgroup">
+            <tr role="row">
               {COLUMNS.map((col) => {
                 const isSorted = sortKey === col.key
                 return (
                   <th
                     key={col.key}
+                    role="columnheader"
                     className={`audit-th${col.sortable ? ' audit-th--sortable' : ''}${isSorted ? ' audit-th--sorted' : ''}`}
                     aria-sort={
                       !col.sortable
@@ -192,18 +193,23 @@ export function AuditSheetView({ rows }: AuditSheetViewProps) {
               })}
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {paginated.length === 0 ? (
-              <tr>
-                <td colSpan={COLUMNS.length} className="audit-empty">
+              <tr role="row">
+                <td role="cell" colSpan={COLUMNS.length} className="audit-empty">
                   {rows.length === 0 ? 'No data. Run the pipeline first.' : 'No shipments match this filter.'}
                 </td>
               </tr>
             ) : (
               paginated.map((row) => (
-                <tr key={row.shipment_id} className={rowClass(row)}>
-                  {COLUMNS.map((col) => (
-                    <td key={col.key} className={`audit-td${col.nowrap ? ' audit-td--nowrap' : ''}`}>
+                <tr key={row.shipment_id} role="row" className={rowClass(row)}>
+                  {COLUMNS.map((col, i) => (
+                    <td
+                      key={col.key}
+                      role="cell"
+                      data-label={i === 0 ? undefined : col.label}
+                      className={`audit-td${col.nowrap ? ' audit-td--nowrap' : ''}${i === 0 ? ' audit-td--lead' : ''}`}
+                    >
                       {col.render(row)}
                     </td>
                   ))}
