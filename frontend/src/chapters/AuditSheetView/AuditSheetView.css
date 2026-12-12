@@ -233,6 +233,85 @@
   color: var(--color-text-secondary);
 }
 
+/* ─── Mobile (<=640px): rows stack as labeled blocks ──────────────────────
+   Design system, Tables > Mobile. No table scrolls sideways. The PO # cell
+   is the lead line; every other cell shows its column header from
+   data-label. Header row is visually hidden, kept for screen readers. */
+
+@media (max-width: 640px) {
+  .audit-table,
+  .audit-table > tbody,
+  .audit-table > tbody > tr,
+  .audit-table > tbody > tr > td {
+    display: block;
+    width: 100%;
+  }
+
+  .audit-table > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    border: 0;
+    white-space: nowrap;
+  }
+
+  .audit-table > tbody > tr {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--color-gridline);
+  }
+
+  .audit-table > tbody > tr:last-child {
+    border-bottom: none;
+  }
+
+  .audit-table .audit-td {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 2px 0;
+    border-bottom: none;
+    text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
+  .audit-table .audit-td[data-label]::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    max-width: 50%;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    text-align: left;
+  }
+
+  .audit-table .audit-td--lead {
+    justify-content: flex-start;
+    text-align: left;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  /* Failure rows keep their red rule; the row, not the first cell, carries
+     the inset now. */
+  .audit-row--single-fail .audit-td:first-child,
+  .audit-row--both-fail .audit-td:first-child {
+    padding-left: 0;
+  }
+
+  .audit-row--single-fail,
+  .audit-row--both-fail {
+    padding-left: 8px;
+  }
+}
+
 @media print {
   .audit-filter-bar,
   .audit-pagination {
