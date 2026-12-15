@@ -120,3 +120,21 @@ deferred to a polish phase.
 - **Top concerns:** Client mode silently scores any unrecognized pass/fail value (e.g. "Met", "Hit", blank) as a failure, so a client's OTIF and gap can be wrong with no warning (client_mode.py _to_bool; _FALSE set is unused). The pipeline's shipment query has no date filter, so ~300 Jan-2026 shipments sit inside the "Jan 2023–Dec 2025" full-corpus figures, and zero/missing receipts fall back to units shipped. README still says the hero defaults to 52 weeks (code default is full corpus), and HANDOFF/PLAN have not been updated since 2026-07-30 despite ~15 commits.
 - **Action taken:** Audit only — no fixes this session
 - **Next review:** 2026-10-21
+
+### 2026-12-15 — Improvement pass
+- **Trigger:** scheduled review (batch run, no owner interview)
+- **What was reviewed:** Code, security and improvement reviews done by hand; installed /security-review, /ce-code-review and data-science-reviewer did not run. Python tests (53 pass on the branch, 48 on main), frontend tests (63 pass), canonical drift gate (clean), npm audit, secret grep of tree and history (clean; gitleaks not installed). Checked the 2026-09-23 audit's named findings: all were still open.
+- **What was fixed:** (branch `review/2026-12-15-client-mode-results`, not merged)
+  - Client mode stops on an unrecognized or blank pass/fail value instead of scoring it as a failure (was the open critical; "Met"/"Hit" gave 0% OTIF with no warning). INPUT-SPEC lists accepted values.
+  - Pipeline join: a receipt of zero units counts as zero received, no longer falls back to units shipped. Source only; data not regenerated.
+  - `test_data_integrity` no longer requires `otif_fine` / `retailer_penalty_flag`, which the pipeline stopped writing on 2026-07-30.
+  - README: default view is the full corpus, not 52 weeks; regenerate command shows `ALLOW_PROD_DB=1`.
+  - Deploy workflow runs `npm test` before build and deploy.
+- **Deferred:**
+  - Shipment query has no date filter: 298 portfolio and 61 national-mass-retailer shipments dated Jan 2026 sit in the "Jan 2023 to Dec 2025" figures. In-window the gap is 14.73 pts (shows 14.7, published 14.8). Needs a pipeline re-run, new goldens and a canonical change: owner's call.
+  - HANDOFF.md and PLAN.md are stale since 2026-07-30 (client mode, role labels, headline rework, prod_guard, mobile audit table are unlogged): owner session.
+  - Client mode annualizes fines on `basis.window_months` without checking the file's ship dates: design call.
+  - Dev-tool npm advisories (vite, undici, ws and others; 0 in production deps): `npm audit fix` crashed in the review container.
+  - CI does not run `tests/test_data_integrity.py`, `test_canonical_regression.py`, `test_prod_guard_wiring.py` or `test_export_join.py`.
+  - `prebuild` runs the pipeline on every `npm run build`.
+- **Next review:** 2027-01-12
