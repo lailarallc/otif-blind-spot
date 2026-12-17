@@ -114,6 +114,45 @@ def test_boolean_variants_parse(tmp_path):
     assert s["retailer_otif"] == 0.5      # S1 passes both, S2 fails both
 
 
+def test_unrecognized_result_value_stops_the_run_instead_of_scoring_a_failure(tmp_path):
+    """'Met'/'Hit' are not in the accepted lists. Scoring them as failures gave a
+    0% OTIF and a 100-point gap with no warning; the run must stop instead."""
+    body = (
+        "shipment_id,ship_date,on_time_result,in_full_result,po_units,shipped_units\n"
+        "S1,2025-01-05,Met,Hit,100,100\n"
+        "S2,2025-02-05,true,true,100,100\n"
+    )
+    src = _write(tmp_path, "u.csv", body)
+    with pytest.raises(client_mode.UnrecognizedResultError) as exc:
+        client_mode.run(_cfg(tmp_path), src, str(tmp_path / "out"))
+    msg = str(exc.value)
+    assert "on_time_result" in msg and "'Met' x1" in msg
+    assert "in_full_result" in msg and "'Hit' x1" in msg
+    assert not (tmp_path / "out" / "json" / "summary.json").exists()
+
+
+def test_blank_result_value_stops_the_run(tmp_path):
+    """A blank result below the preflight blank threshold is only a warning there;
+    it must not be scored as a failure."""
+    rows = "".join(f"S{i},2025-01-05,true,true,100,100\n" for i in range(1, 200))
+    body = ("shipment_id,ship_date,on_time_result,in_full_result,po_units,shipped_units\n"
+            + rows + "S200,2025-01-06,,true,100,100\n")
+    src = _write(tmp_path, "bl.csv", body)
+    with pytest.raises(client_mode.UnrecognizedResultError) as exc:
+        client_mode.run(_cfg(tmp_path), src, str(tmp_path / "out"))
+    assert "(blank)" in str(exc.value)
+
+
+def test_cli_exits_3_on_unrecognized_result_value(tmp_path, capsys):
+    body = ("shipment_id,ship_date,on_time_result,in_full_result,po_units,shipped_units\n"
+            "S1,2025-01-05,Met,true,100,100\n")
+    src = _write(tmp_path, "c.csv", body)
+    rc = client_mode.main(["--config", _cfg(tmp_path), "--input", src,
+                           "--out", str(tmp_path / "out")])
+    assert rc == 3
+    assert "BLOCKED" in capsys.readouterr().out
+
+
 def test_missing_required_column_blocks(tmp_path):
     src = _write(tmp_path, "bad.csv",
                  "shipment_id,ship_date,on_time_result,in_full_result,po_units\nS1,2025-01-01,true,true,100\n")

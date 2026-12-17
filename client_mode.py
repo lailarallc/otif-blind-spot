@@ -66,8 +66,41 @@ def _spec() -> PreflightSpec:
     )
 
 
+class UnrecognizedResultError(ValueError):
+    """A pass/fail column holds a value that is neither a known pass nor a known fail."""
+
+
 def _to_bool(v: str) -> bool:
-    return str(v).strip().casefold() in _TRUE
+    s = str(v).strip().casefold()
+    if s in _TRUE:
+        return True
+    if s in _FALSE:
+        return False
+    raise UnrecognizedResultError(f"unrecognized pass/fail value {str(v)!r}")
+
+
+def _check_results(columns: dict) -> None:
+    """Stop the run if a pass/fail column holds a value we cannot read.
+
+    Scoring an unknown value (e.g. "Met", "Hit", a blank) as a failure would
+    understate the client's OTIF with no warning, so the run fails closed.
+    """
+    problems = []
+    for name, series in columns.items():
+        bad: dict[str, int] = {}
+        for v in series:
+            s = str(v).strip()
+            if s.casefold() not in _TRUE and s.casefold() not in _FALSE:
+                bad[s or "(blank)"] = bad.get(s or "(blank)", 0) + 1
+        if bad:
+            listed = ", ".join(f"{k!r} x{n}" for k, n in sorted(bad.items()))
+            problems.append(f"{name}: {listed}")
+    if problems:
+        raise UnrecognizedResultError(
+            "Unrecognized pass/fail value(s). " + "; ".join(problems)
+            + f". Accepted pass values: {sorted(_TRUE)}. Accepted fail values: {sorted(_FALSE)}."
+            " Recode the column and re-run; nothing was scored."
+        )
 
 
 def _num(v) -> float:
@@ -104,6 +137,7 @@ def run(config_path: str, input_path: str, out_dir: str, *, final: bool = False)
     ot = col("on_time_result"); inf = col("in_full_result")
     pou = col("po_units"); shp = col("shipped_units")
     fine = col("otif_fine")
+    _check_results({"on_time_result": ot, "in_full_result": inf})
     n = len(frame)
     total_ordered = total_shipped = 0.0
     otif_pass = ontime_fail = infull_fail = 0
@@ -253,7 +287,11 @@ def main(argv=None) -> int:
     ap.add_argument("--out", default="client-output")
     ap.add_argument("--final", action="store_true")
     args = ap.parse_args(argv)
-    result = run(args.config, args.input, args.out, final=args.final)
+    try:
+        result = run(args.config, args.input, args.out, final=args.final)
+    except UnrecognizedResultError as exc:
+        print(f"BLOCKED — {exc}")
+        return 3
     if result["status"] == "blocked":
         print(f"BLOCKED — data not ready. See {result['readiness_report']}")
         return 3

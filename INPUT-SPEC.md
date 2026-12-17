@@ -15,6 +15,12 @@ per shipment), CSV or XLSX. Derived from the fields the engine consumes
 | `po_units` | number ≥ 0 | Units ordered on the PO (internal-fill denominator). §1 |
 | `shipped_units` | number ≥ 0 | Units shipped (internal-fill numerator). §1 |
 
+Pass/fail values are matched case-insensitively against fixed lists. Pass: `true`,
+`1`, `yes`, `y`, `t`, `pass`, `on-time`, `on time`, `in-full`, `in full`. Fail:
+`false`, `0`, `no`, `n`, `f`, `fail`, `late`, `short`. Any other value, including a
+blank, stops the run with a message naming the column and the value. Nothing is
+scored until the column is recoded.
+
 ## Optional columns
 
 | Canonical | Type | Unlocks |

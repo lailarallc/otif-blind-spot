@@ -58,7 +58,10 @@ def _join_shipment_data(data: dict) -> list[dict]:
         row["units_short"] = int(sl.get("units_short") or 0)
         row["shortfall_reasons"] = sl.get("shortfall_reasons") or []
 
-        row["units_received"] = int(rl.get("units_received") or row["units_shipped"])
+        # No receipt record -> assume what shipped was received. A receipt that
+        # records zero units is a real zero, not a missing value.
+        received = rl.get("units_received")
+        row["units_received"] = int(received) if received is not None else row["units_shipped"]
         row["units_discrepant"] = int(rl.get("units_discrepant") or 0)
         row["discrepancy_reasons"] = rl.get("discrepancy_reasons") or []
 

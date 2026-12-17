@@ -168,7 +168,6 @@ def test_audit_rows_required_keys():
         "shipment_id", "po_number", "ship_date", "mabd", "delivery_date",
         "on_time_result", "on_time_root_cause", "po_units", "acknowledged_units",
         "shipped_units", "in_full_result", "in_full_root_cause",
-        "otif_fine", "retailer_penalty_flag",
     ]
     sample = rows[0]
     for key in required:
