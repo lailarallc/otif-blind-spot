@@ -180,3 +180,15 @@ about synthetic Walmart scorecard data remains open).
 **Next:** Nothing open from this change.
 
 ---
+
+## 2026-12-18 12:39
+
+**What changed:** DECISIONS records that the live figures include 298 shipments dated 2026, and that they stay until data model 2.0.
+
+**Why:** Owner ruling, 2026-12-18: 0.06 of a point isn't worth changing a headline that 2.0 will change again.
+
+**State:** Note only. No figure or page changed.
+
+**Next:** Apply the 2025-12-31 cut-off with the data model 2.0 refresh.
+
+---
