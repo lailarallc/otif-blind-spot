@@ -119,8 +119,15 @@ Each entry:
 
 ---
 
-## Reversed / Superseded
+### 2026-12-18 — The 298 shipments dated 2026 stay in the live figures until data model 2.0
+- **Decision (owner):** no live figure changes now. The figures labelled 2023 to 2025 include 298 shipments dated 2026.
+- **Why:** taking them out moves the national mass retailer's on-time-complete rate 84.45% → 84.51%, the gap 14.78 → 14.73 points and the exposure $57,197 → $56,976. That turns the hero's 84% into 85% for 0.06 of a point, and data model 2.0 will move the figures again.
+- **Scope:** every figure built from the full-corpus window: the hero, the gap, the exposure, the README table and the blog post that quotes them.
+- **Do not:** re-run the export with a 2025-12-31 cut-off on its own. Make that change with the 2.0 refresh, and update the tests and the post with it.
 
+---
+
+## Reversed / Superseded
 When a decision is overturned:
 1. Strike through the original entry above (don't delete)
 2. Add a new entry below with the replacement decision
