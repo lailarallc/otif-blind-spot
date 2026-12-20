@@ -19,7 +19,7 @@ Reconciles a brand's internal fill rate against what the retailer's dock actuall
 | Annual velocity damage (modeled) | $33,500 |
 | Total annual exposure | $57,197 |
 
-The hero defaults to the last-52-weeks view (~$59K exposure); the $57,197 figure is the full-corpus (2023–2025) total.
+The hero defaults to the full-corpus view (Jan 2023 to Dec 2025), which shows the $57,197 total. The last-52-weeks preset shows about $59K.
 
 The gap is almost entirely in-full (12.7 of 14.8 pts). On-time performance is strong. The blind spot is short shipments: a shipment missing one case in a hundred scores 99% on fill rate, but it still arrives incomplete, and every missing case can come back as a chargeback.
 
@@ -54,8 +54,10 @@ To regenerate data from the platform (requires a flyctl proxy to the Cinderhaven
 
 ```bash
 flyctl proxy 5432 -a cinderhaven-db   # in another terminal
-python scripts/run_pipeline.py        # runs 00_query_cinderhaven.py then 02_export_json.py
+ALLOW_PROD_DB=1 python scripts/run_pipeline.py   # runs 00_query_cinderhaven.py then 02_export_json.py
 ```
+
+`scripts/prod_guard.py` refuses a flyctl tunnel unless `ALLOW_PROD_DB=1` is set. Leave it off for a local replica. The pipeline needs `DATABASE_URL` in `.env` (see `.env.example`) and `pip install -r requirements_scripts.txt`.
 
 ## Stack
 
