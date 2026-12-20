@@ -192,3 +192,15 @@ about synthetic Walmart scorecard data remains open).
 **Next:** Apply the 2025-12-31 cut-off with the data model 2.0 refresh.
 
 ---
+
+## 2026-12-20 17:04
+
+**What changed:** 2026-12-15 review merged: client-mode results, zero receipts, tests in deploy (PR #9, 3799ccb)
+
+**Why:** OPEN-ITEMS #38.
+
+**State:** Deployed (vitest now gates the deploy). 53 pytest + 63 vitest pass. No committed JSON changed, so no live figure moved; the zero-receipt fix applies on the next pipeline run. Page renders at 375 with no console errors.
+
+**Next:** On the next pipeline run, check whether any shipment flips to not-in-full from the zero-receipt fix.
+
+---
