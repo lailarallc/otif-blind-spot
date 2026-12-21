@@ -204,3 +204,15 @@ about synthetic Walmart scorecard data remains open).
 **Next:** On the next pipeline run, check whether any shipment flips to not-in-full from the zero-receipt fix.
 
 ---
+
+## 2026-12-21 13:22
+
+**What changed:** Build tools updated within their current major versions; read-only workflow tokens.
+
+**Why:** OPEN-ITEMS #75: Dependabot and code-scan alerts.
+
+**State:** npm audit finds 0. The new build matches the old one pixel for pixel at 1440 and 375. 63 tests pass. Nothing visitors see changed.
+
+**Next:** Nothing open from this change.
+
+---
