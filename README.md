@@ -50,7 +50,7 @@ npm install
 npm run dev
 ```
 
-To regenerate data from the platform (requires a flyctl proxy to the Cinderhaven database or a local Docker replica):
+To regenerate data from the platform (requires a flyctl proxy to the Cinderhaven database or a local copy of it on native PostgreSQL 17 (cinderhaven-data-platform README, Quick start)):
 
 ```bash
 flyctl proxy 5432 -a cinderhaven-db   # in another terminal
