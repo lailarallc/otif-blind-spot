@@ -73,7 +73,7 @@ def query_shipment_line_aggs(conn) -> list[dict]:
             shipment_id,
             retailer_id,
             SUM(units_ordered)  AS units_ordered,
-            SUM(units_shipped)  AS units_shipped,
+            SUM(LEAST(units_shipped, units_ordered)) AS units_shipped,  -- units over on one line hide no short on another
             SUM(units_short)    AS units_short,
             COUNT(*) FILTER (WHERE is_short) AS short_line_count,
             COUNT(*)            AS total_line_count,
@@ -92,7 +92,7 @@ def query_receipt_line_aggs(conn) -> list[dict]:
         SELECT
             shipment_id,
             SUM(units_ordered)    AS receipt_units_ordered,
-            SUM(units_received)   AS units_received,
+            SUM(LEAST(units_received, units_ordered)) AS units_received,
             SUM(units_discrepant) AS units_discrepant,
             COUNT(*) FILTER (WHERE has_discrepancy) AS discrepant_line_count,
             array_agg(DISTINCT discrepancy_reason)

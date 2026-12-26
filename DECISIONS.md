@@ -19,6 +19,11 @@ Each entry:
 
 ## Architecture & Pipeline
 
+### 2026-12-26 — A line counts no more than it ordered, shipped or received
+- **Why:** The platform's next build ships some lines over. Summed by shipment, units over on one line would hide another line's short and raise fill for a reason that is not fill. The platform's canon query makes the same change (its ruling 20261225-0900).
+- **Scope:** `scripts/00_query_cinderhaven.py`'s two line sums.
+- **Do not:** Merge before the regen's close. Nothing shown here may move when it does.
+
 ### 2026-05-31 — Portfolio data generation lives in project-local scripts, not Cinderhaven dbt
 - **Why:** The Cinderhaven dbt project is the platform's own source of truth. Adding portfolio-specific dbt models creates a cross-project dependency that must be maintained separately. Standalone scripts in `scripts/` following the `export_revenue_truth.py` pattern keep portfolio projects self-contained and independently deployable. Alternatives rejected: new dbt models (platform coupling), hardcoded frontend constants (not traceable to source data).
 - **Scope:** All Lailara portfolio pieces deriving synthetic data from Cinderhaven
