@@ -125,6 +125,12 @@ Each entry:
 - **Scope:** every figure built from the full-corpus window: the hero, the gap, the exposure, the README table and the blog post that quotes them.
 - **Do not:** re-run the export with a 2025-12-31 cut-off on its own. Make that change with the 2.0 refresh, and update the tests and the post with it.
 
+### 2026-12-26: The due date is worked out from planned transit time, not read from the retailer
+- **Decision (owner):** This project's data has no due date on its orders, so the tool works one out: requested ship date, plus the longest planned transit time for that retailer, plus any late days allowed. The transit days are a planning setting that the user of the tool sets. They are not a retailer's rule.
+- **Why:** A search on 2026-12-26 found no source showing that retailers publish a number of days between the ship date and the due date. Purchase orders can carry the due date itself, and a real one is always better than this estimate. The setting has been in the code since 2026-06-14 (`bc013d6`). This entry records what it means and changes no figure.
+- **Scope:** `RETAILER_MABD_DAYS` in `scripts/otif_config.py`, the 5-day default for unlisted retailers in `scripts/02_export_json.py`, and every on-time result built from them. Report Gap Finder uses this entry as the basis for its "planned transit time" line. That line covers the transit days only, not the late days.
+- **Do not:** Describe the transit days as a retailer's rule or say they come from a retailer's guide. The comment above `RETAILER_MABD_DAYS` calls them "retailer compliance policies". For the transit days, that comment is wrong and this entry replaces it.
+
 ---
 
 ## Reversed / Superseded
