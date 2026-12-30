@@ -2,10 +2,10 @@ import type { Summary, RootCause, TrueFill, RootCauseKey } from '../../types'
 
 // Lailara Design System v2 hex values — CSS vars don't work in SVG fill attributes
 export const ROOT_CAUSE_COLORS: Record<RootCauseKey, string> = {
-  warehouse_late:        '#158f75',  // --color-hk-35
-  carrier_late:          '#6dcdb5',  // --color-hk-70
-  short_ship:            '#ee8a2a',  // --color-sg-55
-  receiving_discrepancy: '#f6b97c',  // --color-sg-70
+  warehouse_late:        '#00775a',  // --color-hk-35
+  carrier_late:          '#91bbaa',  // --color-hk-70
+  short_ship:            '#3a8fd0',  // --color-sg-55
+  receiving_discrepancy: '#89c4f8',  // --color-sg-70
 }
 
 export interface DecompositionBar {
