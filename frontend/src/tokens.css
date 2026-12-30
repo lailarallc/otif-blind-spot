@@ -17,7 +17,7 @@
   --color-navy-light: #8e9ad0;
 
   /* Brand red — text and 1px rules only, never background fill */
-  --color-red: #cc100a;
+  --color-red: #b04468; /* Tokyo-40 berry. Red is for errors only (2027) */
 
   /* Hong Kong sequential teal */
   --color-hk-5: #12231d;
