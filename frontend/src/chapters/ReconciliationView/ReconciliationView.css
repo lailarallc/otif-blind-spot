@@ -279,7 +279,7 @@
 
 .source-badge--modeled {
   background: var(--color-sg-95);
-  color: #a05a1a; /* one-off modeled-badge text; no exact token equivalent */
+  color: #065a8e; /* one-off modeled-badge text; no exact token equivalent */
 }
 
 @media (max-width: 640px) {
