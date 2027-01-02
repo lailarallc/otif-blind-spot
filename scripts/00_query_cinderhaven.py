@@ -7,7 +7,7 @@ Pulls from the causal fulfillment model (Groups B-E):
   - Retailer shipments with timing (all retailers)
   - Shipment-line aggregates (fill data, shortfall reasons)
   - Receipt-line aggregates (receiving data, discrepancy reasons)
-  - OTIF-relevant chargebacks (short_ship, late_delivery, receiving_discrepancy)
+  - OTIF-relevant chargebacks (otif_config.OTIF_FINES)
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ import psycopg2.extras
 import psycopg2.extensions
 
 import prod_guard
-from otif_config import CACHE_DIR, DATABASE_URL, WINDOW_START, WINDOW_END
+from otif_config import CACHE_DIR, DATABASE_URL, OTIF_FINES, WINDOW_START, WINDOW_END
 
 DEC2FLOAT = psycopg2.extensions.new_type(
     psycopg2.extensions.DECIMAL.values,
@@ -72,8 +72,8 @@ def query_shipment_line_aggs(conn) -> list[dict]:
         SELECT
             shipment_id,
             retailer_id,
-            SUM(units_ordered)  AS units_ordered,
-            SUM(LEAST(units_shipped, units_ordered)) AS units_shipped,  -- units over on one line hide no short on another
+            SUM(units_current)  AS units_ordered,
+            SUM(LEAST(units_shipped, units_current)) AS units_shipped,  -- units over on one line hide no short on another
             SUM(units_short)    AS units_short,
             COUNT(*) FILTER (WHERE is_short) AS short_line_count,
             COUNT(*)            AS total_line_count,
@@ -91,8 +91,8 @@ def query_receipt_line_aggs(conn) -> list[dict]:
     cur.execute("""
         SELECT
             shipment_id,
-            SUM(units_ordered)    AS receipt_units_ordered,
-            SUM(LEAST(units_received, units_ordered)) AS units_received,
+            SUM(units_current)    AS receipt_units_ordered,
+            SUM(LEAST(units_received, units_current)) AS units_received,
             SUM(units_discrepant) AS units_discrepant,
             COUNT(*) FILTER (WHERE has_discrepancy) AS discrepant_line_count,
             array_agg(DISTINCT discrepancy_reason)
@@ -114,12 +114,16 @@ def query_chargebacks(conn) -> list[dict]:
             amount,
             month
         FROM fct_chargebacks
-        WHERE reason IN ('short_ship', 'late_delivery', 'receiving_discrepancy')
+        WHERE reason = ANY(%s)
           AND month >= to_char(%s::date, 'YYYY-MM')
           AND month <= to_char(%s::date, 'YYYY-MM')
         ORDER BY month
-    """, (WINDOW_START, WINDOW_END))
-    return [dict(row) for row in cur.fetchall()]
+    """, (list(OTIF_FINES), WINDOW_START, WINDOW_END))
+    rows = [dict(row) for row in cur.fetchall()]
+    missing = set(OTIF_FINES) - {row["reason"] for row in rows}
+    if missing:
+        raise SystemExit(f"No chargeback is booked as {sorted(missing)}: has the platform renamed a reason?")
+    return rows
 
 
 def main():

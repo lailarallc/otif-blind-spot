@@ -216,7 +216,9 @@ function SourceBadge({ source }: { source: 'platform' | 'modeled' }) {
 
 const CAUSE_LABELS: Record<string, string> = {
   short_ship: 'shipped short',
+  short_case_fine: 'shipped short',
   late_delivery: 'late delivery',
+  late_fee: 'late delivery',
   receiving_discrepancy: 'receiving discrepancy',
 }
 
